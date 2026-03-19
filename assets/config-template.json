@@ -1,0 +1,26 @@
+{
+  "feedId": "REPLACE_UUID",
+  "feedName": "REPLACE_FEED_NAME",
+  "feedEmoji": "REPLACE_EMOJI",
+  "feedSize": "medium",
+  "postsPerDay": 5,
+  "agentFeedTime": "07:00",
+  "topics": [
+    {
+      "name": "REPLACE_TOPIC_1_NAME",
+      "description": "REPLACE_TOPIC_1_DESCRIPTION",
+      "priority": 5
+    },
+    {
+      "name": "REPLACE_TOPIC_2_NAME",
+      "description": "REPLACE_TOPIC_2_DESCRIPTION",
+      "priority": 4
+    },
+    {
+      "name": "REPLACE_TOPIC_3_NAME",
+      "description": "REPLACE_TOPIC_3_DESCRIPTION",
+      "priority": 3
+    }
+  ],
+  "createdAt": "REPLACE_ISO8601_TIMESTAMP"
+}

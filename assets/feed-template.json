@@ -1,0 +1,167 @@
+{
+  "date": "2026-03-19",
+  "summary": {
+    "title": "Wednesday Briefing",
+    "sections": [
+      { "label": "AI & Agents", "emoji": "🤖", "postId": "openai-codex-cli-analysis" },
+      { "label": "Web Dev", "emoji": "🌐", "postId": "deno-2-fresh-news" },
+      { "label": "Open Source", "emoji": "📦", "postId": "top-rust-crates-list" }
+    ]
+  },
+  "posts": [
+    {
+      "id": "openai-codex-cli-analysis",
+      "type": "analysis",
+      "title": "OpenAI Codex CLI: What It Means for Developer Workflows",
+      "snippet": "OpenAI's open-source CLI agent brings GPT-4 to the terminal. A deep look at what works, what doesn't, and how it compares to Claude Code.",
+      "content": {
+        "body": "## The Release\n\nOpenAI released Codex CLI as an open-source terminal agent that runs GPT-4 locally with full filesystem access. Unlike ChatGPT's web interface, Codex CLI operates in your actual development environment — reading files, running commands, and making changes directly.\n\n## What Works\n\n**Context awareness** is the strongest feature. Point it at a codebase and it understands project structure, dependencies, and conventions before making changes. The sandboxed execution model means it can run tests and iterate without risking your environment.\n\n**Multi-file edits** are handled well. It plans changes across files before executing, reducing the partial-update problem that plagues simpler tools.\n\n## What Doesn't\n\n**Speed** is the main limitation. Every interaction round-trips to OpenAI's API, making complex multi-step tasks noticeably slow compared to local tools. The token costs add up for large codebases.\n\n**Hallucination on unfamiliar stacks** remains an issue. It works best with popular frameworks and struggles with niche or proprietary libraries.\n\n## Comparison\n\nClaude Code (Anthropic) offers similar capabilities with generally better reasoning on complex refactors. Codex CLI wins on ecosystem integration — it reads your existing OpenAI API key and works with the tools most developers already have.",
+        "sources": [
+          {
+            "title": "OpenAI Blog",
+            "url": "https://openai.com/index/codex-cli",
+            "favicon": "https://openai.com/favicon.ico",
+            "publishedAt": "2026-03-18"
+          },
+          {
+            "title": "GitHub Repository",
+            "url": "https://github.com/openai/codex-cli",
+            "favicon": "https://github.com/favicon.ico",
+            "publishedAt": "2026-03-18"
+          }
+        ],
+        "readingTime": 3
+      },
+      "tags": ["openai", "codex-cli", "developer-tools", "ai-agents"],
+      "importance": 5
+    },
+    {
+      "id": "weekly-ai-tools-roundup",
+      "type": "roundup",
+      "title": "AI Tools Roundup: This Week's Notable Launches",
+      "snippet": "Four new AI tools worth knowing about — from code review automation to voice cloning for podcasts.",
+      "content": {
+        "body": "## Weekly Overview\n\nA productive week for AI tooling with several launches aimed at developer workflows and content creation. Four tools stand out across different categories — code review, audio production, multi-file editing, and design-to-code.\n\n**Graphite's AI Review** stands out as the most immediately useful. It integrates with GitHub PRs to provide substantive code review comments — not just linting, but architectural feedback and bug detection. Early reports suggest it catches issues human reviewers miss about 15% of the time. The free tier covers public repos, with paid plans starting at $15/seat for private repositories.\n\n**ElevenLabs Podcast Mode** lets you clone your voice and generate full podcast episodes from text scripts. The quality has crossed the uncanny valley for most listeners. Useful for content creators who want to scale audio production without recording sessions.\n\n**Cursor Composer v2** brings multi-file editing with full project context. It can now reason across your entire codebase when making changes, not just the open file. The diff-based approval flow makes it safe for production codebases.\n\nThe developer tools space continues to consolidate around AI-first workflows, with traditional IDEs feeling increasingly dated compared to these purpose-built alternatives.",
+        "sources": [
+          {
+            "title": "Graphite Blog",
+            "url": "https://graphite.dev/blog/ai-review",
+            "favicon": "https://graphite.dev/favicon.ico",
+            "publishedAt": "2026-03-17"
+          },
+          {
+            "title": "ElevenLabs",
+            "url": "https://elevenlabs.io/blog/podcast-mode",
+            "favicon": "https://elevenlabs.io/favicon.ico",
+            "publishedAt": "2026-03-18"
+          }
+        ],
+        "items": [
+          {
+            "title": "Graphite AI Review",
+            "subtitle": "Automated code review with architectural awareness",
+            "url": "https://graphite.dev/features/ai-review",
+            "badge": "Dev Tools"
+          },
+          {
+            "title": "ElevenLabs Podcast Mode",
+            "subtitle": "Voice-cloned podcast generation from text",
+            "url": "https://elevenlabs.io/podcast-mode",
+            "badge": "Content"
+          },
+          {
+            "title": "Cursor Composer v2",
+            "subtitle": "Multi-file AI editing with project-wide context",
+            "url": "https://cursor.sh/changelog/composer-v2",
+            "badge": "IDE"
+          },
+          {
+            "title": "Vercel AI SDK 4.0",
+            "subtitle": "Streaming, tool use, and multi-modal support",
+            "url": "https://sdk.vercel.ai/blog/v4",
+            "badge": "Framework"
+          }
+        ],
+        "readingTime": 2
+      },
+      "tags": ["ai-tools", "developer-productivity", "weekly-roundup"],
+      "importance": 3
+    },
+    {
+      "id": "understanding-rag-patterns",
+      "type": "deep-dive",
+      "title": "RAG Patterns That Actually Work in Production",
+      "snippet": "Most RAG implementations fail silently. Three proven patterns that survive real-world data at scale, with implementation details.",
+      "content": {
+        "body": "## The Problem\n\nRetrieval-Augmented Generation sounds simple: embed documents, search by similarity, inject context. In practice, naive RAG produces wrong answers with high confidence. The retrieval step is where most systems break.\n\n## Pattern 1: Hybrid Search\n\nCombine vector similarity with keyword (BM25) search. Vector search finds semantically related content but misses exact terms. BM25 catches exact matches but misses paraphrases. Use Reciprocal Rank Fusion to merge both result sets.\n\n**Implementation:** Most vector databases now support hybrid search natively — Weaviate, Qdrant, and Pinecone all offer it. If yours doesn't, run both searches in parallel and merge with RRF.\n\n## Pattern 2: Contextual Chunking\n\nDon't split documents at arbitrary token boundaries. Chunk at semantic boundaries (paragraphs, sections, headers) and prepend each chunk with a summary of the parent document. This gives the retriever enough context to match correctly.\n\n**Implementation:** Use an LLM to generate a 2-sentence summary of each document. Prepend it to every chunk from that document before embedding.\n\n## Pattern 3: Query Decomposition\n\nComplex questions need multiple retrieval passes. Decompose the user's query into sub-questions, retrieve for each, then synthesize. A question like \"How does X compare to Y for Z?\" needs separate retrievals for X, Y, and Z.\n\n**Implementation:** Use a lightweight model (Haiku/Flash) to decompose queries before retrieval. The cost is minimal and the accuracy improvement is substantial.\n\n## Bottom Line\n\nAll three patterns increase latency slightly but dramatically improve answer quality. Start with hybrid search — it's the highest ROI change for most systems.",
+        "sources": [
+          {
+            "title": "Anthropic Cookbook",
+            "url": "https://github.com/anthropics/anthropic-cookbook/blob/main/misc/contextual-embeddings.ipynb",
+            "favicon": "https://github.com/favicon.ico",
+            "publishedAt": "2026-03-10"
+          },
+          {
+            "title": "LangChain Blog",
+            "url": "https://blog.langchain.dev/query-decomposition/",
+            "favicon": "https://blog.langchain.dev/favicon.ico",
+            "publishedAt": "2026-03-15"
+          }
+        ],
+        "readingTime": 4
+      },
+      "tags": ["rag", "vector-search", "llm-engineering", "production-patterns"],
+      "importance": 4
+    },
+    {
+      "id": "deno-2-fresh-news",
+      "type": "news",
+      "title": "Deno 2.2 Ships with Built-in Package Manager",
+      "snippet": "Deno's latest release adds a native package manager that handles npm, JSR, and HTTP imports. No more import maps for basic workflows.",
+      "content": {
+        "body": "## What Shipped\n\nDeno 2.2 introduces `deno install` as a first-class package manager that unifies npm packages, JSR modules, and HTTP imports under a single `deno.json` configuration.\n\n## Key Changes\n\n**Unified dependency management.** `deno install express` adds npm:express to your deno.json. `deno install @std/fs` adds from JSR. Both work without import maps or node_modules configuration.\n\n**Lockfile improvements.** The lockfile format now includes integrity hashes for all dependency types, not just npm. This makes supply chain security consistent across package sources.\n\n**Workspace support.** Monorepo workflows get a `workspaces` field in deno.json, similar to npm/pnpm workspaces. Shared dependencies are hoisted automatically.\n\n## Migration\n\nExisting Deno projects with import maps can run `deno migrate` to convert to the new deno.json format. The tool handles most cases automatically.\n\n## Impact\n\nThis removes one of the last friction points for Node.js developers considering Deno. The DX gap between `npm install` and Deno's previous import-based workflow was a real barrier. That gap is now closed.",
+        "sources": [
+          {
+            "title": "Deno Blog",
+            "url": "https://deno.com/blog/v2.2",
+            "favicon": "https://deno.com/favicon.ico",
+            "publishedAt": "2026-03-19"
+          },
+          {
+            "title": "Hacker News Discussion",
+            "url": "https://news.ycombinator.com/item?id=12345678",
+            "favicon": "https://news.ycombinator.com/favicon.ico",
+            "publishedAt": "2026-03-19"
+          }
+        ],
+        "readingTime": 2
+      },
+      "tags": ["deno", "javascript-runtime", "package-management"],
+      "importance": 3
+    },
+    {
+      "id": "top-rust-crates-list",
+      "type": "list",
+      "title": "5 Rust Crates That Replaced My Go Services",
+      "snippet": "A curated list of Rust crates that handle common backend tasks faster and with fewer runtime surprises than equivalent Go packages.",
+      "content": {
+        "body": "## Why Switch\n\nGo's simplicity is a strength until you need fine-grained control over memory, concurrency, or error handling. These five crates handle common backend patterns where Rust's type system and performance model pay off.\n\n## The List\n\n**axum** replaced `net/http` + `chi` for HTTP services. Tower middleware, type-safe extractors, and compile-time route validation. The ecosystem around it (tower-http, axum-extra) covers authentication, CORS, compression, and tracing out of the box.\n\n**sqlx** replaced `database/sql` + `sqlc` for database access. Compile-time SQL query checking against your actual database schema. No ORM, no code generation step — just type-checked SQL.\n\n**tokio** replaced goroutines for async I/O. More verbose but more predictable. Structured concurrency with `JoinSet`, cancellation tokens, and bounded channels eliminate entire categories of goroutine leak bugs.\n\n**serde** replaced `encoding/json`. Zero-copy deserialization, custom serializers, and format-agnostic design. Handles JSON, YAML, TOML, MessagePack, and dozens of other formats with the same derive macros.\n\n**tracing** replaced `log` + `zap` for observability. Structured, span-based logging with async-aware context propagation. Integrates with OpenTelemetry for distributed tracing without code changes.",
+        "sources": [
+          {
+            "title": "GitHub - axum",
+            "url": "https://github.com/tokio-rs/axum",
+            "favicon": "https://github.com/favicon.ico"
+          },
+          {
+            "title": "GitHub - sqlx",
+            "url": "https://github.com/launchbadge/sqlx",
+            "favicon": "https://github.com/favicon.ico"
+          }
+        ],
+        "readingTime": 3
+      },
+      "tags": ["rust-programming", "backend", "go-vs-rust", "crates"],
+      "importance": 2
+    }
+  ]
+}
